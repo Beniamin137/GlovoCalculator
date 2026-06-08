@@ -1,9 +1,4 @@
-<!DOCTYPE html>
-<html lang="ro">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Glovo Calculator</title>
+
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -124,8 +119,6 @@
   .modal-box{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:24px;max-width:300px;width:100%;text-align:center;}
   .modal-box p{font-size:14px;font-weight:400;color:#aaa;line-height:1.6;margin-bottom:20px;}
 </style>
-</head>
-<body>
 <div id="gapp">
   <div class="hdr">
     <h1>GLOVO</h1>
@@ -160,13 +153,13 @@ let days=[], fuels=[], currentTab='add', histNav=null, editDayId=null, editFuelI
 function fmt(n,dec=2){ return Number(n).toLocaleString('ro-RO',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
 function fmtInt(n){ return Number(n).toLocaleString('ro-RO'); }
 
-function loadData(){
-  try{const r=localStorage.getItem('glovo_days');if(r)days=JSON.parse(r);}catch(e){days=[];}
-  try{const r=localStorage.getItem('glovo_fuels');if(r)fuels=JSON.parse(r);}catch(e){fuels=[];}
+async function loadData(){
+  try{const r=await window.storage.get('glovo_days');if(r)days=JSON.parse(r.value);}catch(e){days=[];}
+  try{const r=await window.storage.get('glovo_fuels');if(r)fuels=JSON.parse(r.value);}catch(e){fuels=[];}
   render();
 }
-function saveDays(){try{localStorage.setItem('glovo_days',JSON.stringify(days));}catch(e){}}
-function saveFuels(){try{localStorage.setItem('glovo_fuels',JSON.stringify(fuels));}catch(e){}}
+async function saveDays(){try{await window.storage.set('glovo_days',JSON.stringify(days));}catch(e){}}
+async function saveFuels(){try{await window.storage.set('glovo_fuels',JSON.stringify(fuels));}catch(e){}}
 
 function today(){return new Date().toISOString().slice(0,10);}
 function getMonthKey(d){return d?d.slice(0,7):'unknown';}
@@ -331,58 +324,79 @@ function updateFuelPreview(){
   const p=parseFloat(document.getElementById('ff-pret')?.value)||0;
   const total=l*p,dec=total*FUEL_RATE,net=total-dec;
   const el=document.getElementById('fuel-preview');if(!el)return;
-  el.innerHTML=l>0?`<div class="preview">
-    <div class="pr"><span>Litri</span><span>${fmt(l,2)} L</span></div>
-    <div class="pr"><span>Pret per litru</span><span>${fmt(p)} RON</span></div>
-    <div class="pr"><span>Total</span><span>${fmt(total)} RON</span></div>
-    <div class="pr"><span>Decontare</span><span>${fmt(dec)} RON</span></div>
-    <div class="pr hl"><span>Net</span><span style="color:#4ade80">${fmt(net)} RON</span></div>
+  el.innerHTML=l>0&&p>0?`<div class="preview">
+    <div class="pr"><span>${fmt(l)} L × ${fmt(p)} RON/L</span><span>${fmt(total)} RON</span></div>
+    <div class="pr"><span>Decontare sef (5%)</span><span style="color:#38bdf8">-${fmt(dec)} RON</span></div>
+    <div class="pr hl"><span>Cost real</span><span style="color:#38bdf8">${fmt(net)} RON</span></div>
   </div>`:'';
 }
 
 function renderFuelList(){
-  if(!fuels.length) return '<div class="empty"><span class="empty-icon">⛽</span>Nu exista bonuri de combustibil.</div>';
-  const sorted=[...fuels].sort((a,b)=>new Date(b.data)-new Date(a.data));
-  return sorted.map(f=>{
-    const l=parseFloat(f.litri)||0;
-    const p=parseFloat(f.pret_litru)||0;
-    const {total,decontare,net}=calcFuel(f);
-    return `<div class="day-card">
-      <div class="day-hdr">
+  if(fuels.length===0)return`<div class="empty"><span class="empty-icon">⛽</span>Niciun bon salvat.</div>`;
+  const fm=getFuelMonths();
+  return Object.keys(fm).sort().reverse().map(mk=>{
+    const mF=fm[mk];
+    const mNet=mF.reduce((a,f)=>a+calcFuel(f).net,0);
+    const mDec=mF.reduce((a,f)=>a+calcFuel(f).decontare,0);
+    const mTotal=mF.reduce((a,f)=>a+calcFuel(f).total,0);
+    const mL=mF.reduce((a,f)=>a+(parseFloat(f.litri)||0),0);
+    return`<div style="margin-bottom:9px;">
+      <div class="month-row" style="border-radius:11px 11px 0 0;margin-bottom:0;" onclick="toggleFuelMonth('${mk}')">
         <div>
-          <div class="day-title">${dayLabel(f.data)}</div>
-          <div class="day-sub">${f.nota||'Fara detalii'}</div>
+          <div class="month-row-name" style="color:#38bdf8">${monthLabel(mk)}</div>
+          <div class="month-row-sub">${mF.length} bonuri · ${fmt(mL,1)} L · cost real ${fmtInt(Math.round(mNet))} RON</div>
         </div>
-        <div class="day-actions">
-          <button class="ic" onclick="editFuel(${f.id})">Editeaza</button>
-          <button class="ic red" onclick="confirmDelete('fuel',${f.id})">Sterge</button>
+        <span id="fchev-${mk}" style="color:#2a2a2a;font-size:11px;display:inline-block;transition:transform .2s">▼</span>
+      </div>
+      <div id="fmbody-${mk}" style="display:none;background:#0d0d0d;border:1px solid #1a1a1a;border-top:none;border-radius:0 0 11px 11px;padding:12px 14px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <div style="background:#111;border-radius:8px;padding:9px 11px;"><div class="sl">Total litri</div><div class="sv">${fmt(mL,1)} L</div></div>
+          <div style="background:#111;border-radius:8px;padding:9px 11px;"><div class="sl">Brut platit</div><div class="sv">${fmt(mTotal)} RON</div></div>
+          <div style="background:rgba(56,189,248,.05);border-radius:8px;padding:9px 11px;"><div class="sl">Decontat</div><div class="sv" style="color:#38bdf8">-${fmt(mDec)} RON</div></div>
+          <div style="background:rgba(56,189,248,.05);border-radius:8px;padding:9px 11px;"><div class="sl">Cost real</div><div class="sv" style="color:#38bdf8">${fmt(mNet)} RON</div></div>
         </div>
-      </div>
-      <div class="sg">
-        <div class="sb"><div class="sl">Litri</div><div class="sv">${fmt(l,2)} L</div></div>
-        <div class="sb"><div class="sl">Pret/litru</div><div class="sv">${fmt(p)} RON</div></div>
-      </div>
-      <div class="ws-grid" style="margin-top:12px;">
-        <div class="ws-item"><b>Total</b> ${fmt(total)} RON</div>
-        <div class="ws-item orange"><b>Decontare</b> ${fmt(decontare)} RON</div>
-        <div class="ws-item green"><b>Net</b> ${fmt(net)} RON</div>
+        ${mF.slice().sort((a,b)=>b.data.localeCompare(a.data)).map(f=>{
+          const fc=calcFuel(f);
+          return`<div style="background:#111;border:1px solid #1a1a1a;border-radius:9px;padding:13px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+              <div>
+                <div style="font-size:14px;font-weight:600;color:#ccc">${f.data}</div>
+                <div style="font-size:12px;font-weight:400;color:#444;margin-top:2px">${fmt(fc.litri,2)} L la ${fmt(fc.pret,2)} RON/L</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button style="background:#1a1a1a;border:1px solid #222;border-radius:7px;color:#484848;padding:5px 9px;font-size:12px;cursor:pointer;" onclick="editFuel(${f.id})">✏️</button>
+                <button style="background:#1a1a1a;border:1px solid #222;border-radius:7px;color:#484848;padding:5px 9px;font-size:12px;cursor:pointer;" onclick="askDelete('fuel',${f.id},'Stergi bonul din ${f.data}?')">🗑️</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <div style="background:#141414;border-radius:7px;padding:8px 10px;"><div class="sl">Brut bon</div><div class="sv">${fmt(fc.total)} RON</div></div>
+              <div style="background:rgba(56,189,248,.05);border-radius:7px;padding:8px 10px;"><div class="sl">Decontare 5%</div><div class="sv" style="color:#38bdf8">-${fmt(fc.decontare)} RON</div></div>
+              <div style="background:rgba(56,189,248,.05);border-radius:7px;padding:8px 10px;grid-column:span 2;"><div class="sl">Cost real</div><div class="sv" style="color:#38bdf8;font-size:16px;">${fmt(fc.net)} RON</div></div>
+            </div>
+            ${f.nota?`<div class="day-note" style="margin-top:10px;">${f.nota}</div>`:''}
+          </div>`;
+        }).join('')}
       </div>
     </div>`;
   }).join('');
 }
 
+function toggleFuelMonth(mk){
+  const body=document.getElementById('fmbody-'+mk),chev=document.getElementById('fchev-'+mk);
+  if(!body)return;
+  const open=body.style.display!=='none';
+  body.style.display=open?'none':'block';
+  if(chev)chev.style.transform=open?'':'rotate(180deg)';
+}
+
 function submitFuel(){
   const data=document.getElementById('ff-data').value;
   const litri=document.getElementById('ff-litri').value;
-  const pret=document.getElementById('ff-pret').value;
+  const pret_litru=document.getElementById('ff-pret').value;
   const nota=document.getElementById('ff-nota').value;
-  if(!litri||!pret) return;
-  if(editFuelId!==null){
-    fuels=fuels.map(f=>f.id===editFuelId?{id:editFuelId,data,litri,pret_litru:pret,nota}:f);
-    editFuelId=null;
-  } else {
-    fuels.push({id:Date.now(),data,litri,pret_litru:pret,nota});
-  }
+  if(!litri||!pret_litru)return;
+  if(editFuelId!==null){fuels=fuels.map(f=>f.id===editFuelId?{id:editFuelId,data,litri,pret_litru,nota}:f);editFuelId=null;}
+  else fuels.push({id:Date.now(),data,litri,pret_litru,nota});
   saveFuels();
   document.getElementById('ff-data').value=today();
   ['ff-litri','ff-pret','ff-nota'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
@@ -390,116 +404,203 @@ function submitFuel(){
   document.getElementById('fuel-title').textContent='Adauga bon carburant';
   document.getElementById('fuel-btn').textContent='Salveaza bon';
   document.getElementById('cancel-fuel-btn').style.display='none';
+  document.getElementById('fuel-list').innerHTML=renderFuelList();
   const t=document.getElementById('fuel-toast');
-  t.textContent='Bon salvat cu succes!';t.style.background='#0c4a6e';t.style.color='#dbeafe';t.style.display='block';
+  t.textContent='Bon salvat!';t.style.background='#0c4a6e';t.style.color='#7dd3fc';t.style.display='block';
   setTimeout(()=>t.style.display='none',2000);
-  renderFuel();
 }
 
-function cancelEditFuel(){
-  editFuelId=null;
-  renderFuel();
+function cancelEditFuel(){editFuelId=null;document.getElementById('main-content').innerHTML='';renderFuel();}
+function editFuel(id){editFuelId=id;document.getElementById('main-content').innerHTML='';renderFuel();}
+function editDay(id){editDayId=id;document.getElementById('main-content').innerHTML='';switchTab('add');}
+
+function navToMonths(){histNav=null;document.getElementById('main-content').innerHTML=renderHistory();}
+function navToMonth(mk){histNav=mk;document.getElementById('main-content').innerHTML=renderHistory();}
+function navToWeek(mk,wk){histNav={mk,wk};document.getElementById('main-content').innerHTML=renderHistory();}
+
+function renderHistory(){
+  const grouped=groupDays();
+  const monthKeys=Object.keys(grouped).sort().reverse();
+  if(days.length===0)return`<div class="empty"><span class="empty-icon">📦</span>Nicio zi salvata.<br/>Adauga din tab-ul + Adauga</div>`;
+
+  if(!histNav){
+    return monthKeys.map(mk=>{
+      const mW=grouped[mk],mDays=Object.values(mW).flat();
+      const brut=mDays.reduce((a,d)=>a+calcDay(d).total,0);
+      const wc=Object.keys(mW).length,cm=wc*CARTE_MUNCA,net=brut-cm;
+      const ore=mDays.reduce((a,d)=>a+(parseFloat(d.ore)||0),0);
+      return`<div class="month-row" onclick="navToMonth('${mk}')">
+        <div>
+          <div class="month-row-name">${monthLabel(mk)}</div>
+          <div class="month-row-sub">${wc} saptamani · ${mDays.length} zile · ${ore} ore</div>
+        </div>
+        <div class="month-row-right">
+          <div class="month-row-net">${fmtInt(Math.round(net))} RON</div>
+          <div class="month-row-meta">-${fmtInt(cm)} CM · brut ${fmtInt(Math.round(brut))}</div>
+        </div>
+        <span style="color:#333;font-size:16px;margin-left:8px">›</span>
+      </div>`;
+    }).join('');
+  }
+
+  if(typeof histNav==='string'){
+    const mk=histNav,mW=grouped[mk]||{};
+    const wKeys=Object.keys(mW).sort().reverse();
+    const mDays=Object.values(mW).flat();
+    const brut=mDays.reduce((a,d)=>a+calcDay(d).total,0);
+    const cm=wKeys.length*CARTE_MUNCA,net=brut-cm;
+    return`
+      <div class="breadcrumb">
+        <button class="bc-btn" onclick="navToMonths()">Istoric</button>
+        <span class="bc-sep">›</span>
+        <span style="color:#555">${monthLabel(mk)}</span>
+      </div>
+      <div class="month-row" style="cursor:default;margin-bottom:14px;background:#0f0f0f;">
+        <div><div class="month-row-name">${monthLabel(mk)}</div><div class="month-row-sub">${wKeys.length} saptamani</div></div>
+        <div class="month-row-right"><div class="month-row-net">${fmtInt(Math.round(net))} RON</div><div class="month-row-meta">net dupa carte de munca</div></div>
+      </div>
+      ${wKeys.map(wk=>{
+        const wD=mW[wk].slice().sort((a,b)=>a.data.localeCompare(b.data));
+        const wB=wD.reduce((a,d)=>a+calcDay(d).total,0),wN=wB-CARTE_MUNCA;
+        const wO=wD.reduce((a,d)=>a+(parseFloat(d.ore)||0),0);
+        return`<div class="week-row" onclick="navToWeek('${mk}','${wk}')">
+          <div>
+            <div class="week-row-label">${weekLabel(wk)}</div>
+            <div class="week-row-sub">${wD.length} zile · ${wO} ore · brut ${fmtInt(Math.round(wB))} RON</div>
+          </div>
+          <div class="week-row-right">
+            <div class="week-row-net">${fmtInt(Math.round(wN))} RON</div>
+            <div class="week-row-meta">-${CARTE_MUNCA} carte munca</div>
+          </div>
+          <span style="color:#333;font-size:16px;margin-left:8px">›</span>
+        </div>`;
+      }).join('')}`;
+  }
+
+  if(histNav&&histNav.mk){
+    const{mk,wk}=histNav,grouped2=groupDays();
+    const wD=((grouped2[mk]||{})[wk]||[]).slice().sort((a,b)=>a.data.localeCompare(b.data));
+    const wB=wD.reduce((a,d)=>a+calcDay(d).total,0),wN=wB-CARTE_MUNCA;
+    const wO=wD.reduce((a,d)=>a+(parseFloat(d.ore)||0),0);
+    return`
+      <div class="breadcrumb">
+        <button class="bc-btn" onclick="navToMonths()">Istoric</button>
+        <span class="bc-sep">›</span>
+        <button class="bc-btn" onclick="navToMonth('${mk}')">${monthLabel(mk)}</button>
+        <span class="bc-sep">›</span>
+        <span style="color:#555">${weekLabel(wk)}</span>
+      </div>
+      <div class="week-summary">
+        <div class="ws-title">Rezumat saptamana</div>
+        <div class="ws-grid">
+          <div class="ws-item">Brut incasat: <b>${fmt(wB)} RON</b></div>
+          <div class="ws-item orange">Carte munca: <b>-${CARTE_MUNCA} RON</b></div>
+          <div class="ws-item">Ore lucrate: <b>${wO} h</b></div>
+          <div class="ws-item green">Net ramas: <b>${fmt(wN)} RON</b></div>
+        </div>
+      </div>
+      ${wD.map(d=>{
+        const{comenzi,bonusuri,total}=calcDay(d);
+        return`<div class="day-card">
+          <div class="day-hdr">
+            <div>
+              <div class="day-title">${dayLabel(d.data)}</div>
+              <div class="day-sub">${d.data}${d.ore?' · '+d.ore+' ore':''}</div>
+            </div>
+            <div class="day-actions">
+              <button class="ic" onclick="editDay(${d.id})">✏️</button>
+              <button class="ic red" onclick="askDelete('day',${d.id},'Stergi ziua de ${d.data}?')">🗑️</button>
+            </div>
+          </div>
+          <div class="sg">
+            <div class="sb"><div class="sl">Comenzi</div><div class="sv">${fmt(comenzi)} RON</div></div>
+            <div class="sb"><div class="sl">Bonusuri</div><div class="sv">${fmt(bonusuri)} RON</div></div>
+            <div class="sb o"><div class="sl">Ore lucrate</div><div class="sv orange">${d.ore||'—'}</div></div>
+            <div class="sb g"><div class="sl">Total zi</div><div class="sv green">${fmt(total)} RON</div></div>
+          </div>
+          ${d.nota?`<div class="day-note">${d.nota}</div>`:''}
+        </div>`;
+      }).join('')}`;
+  }
+  return'';
 }
 
-function editDay(id){
-  editDayId=id;
-  currentTab='add';
-  switchTab('add');
+function renderStats(){
+  if(days.length===0&&fuels.length===0)return`<div class="empty"><span class="empty-icon">📊</span>Nu exista date inca.</div>`;
+  const grouped=groupDays();
+  const weekSet=new Set(days.map(d=>getWeekKey(d.data)));
+  const totalBrut=days.reduce((a,d)=>a+calcDay(d).total,0);
+  const totalCM=weekSet.size*CARTE_MUNCA,totalNet=totalBrut-totalCM;
+  const totalFuelNet=fuels.reduce((a,f)=>a+calcFuel(f).net,0);
+  const totalFuelDec=fuels.reduce((a,f)=>a+calcFuel(f).decontare,0);
+  const profitNet=totalNet-totalFuelNet;
+  const fm=getFuelMonths();
+  const allMK=[...new Set([...Object.keys(grouped),...Object.keys(fm)])].sort().reverse();
+  return`
+    <div class="profit-card ${profitNet>=0?'g':'r'}">
+      <div class="pc-lbl">Profit net total</div>
+      <div class="pc-val ${profitNet>=0?'g':'r'}">${fmtInt(Math.round(profitNet))} RON</div>
+      <div class="pc-sub">Salariu net ${fmtInt(Math.round(totalNet))} RON minus carburant ${fmtInt(Math.round(totalFuelNet))} RON</div>
+    </div>
+    <div class="sum-card">
+      <div class="sc-lbl">Salariu net total</div>
+      <div class="sc-val g">${fmtInt(Math.round(totalNet))} <span>RON</span></div>
+      <div class="sc-grid">
+        <div class="sc-item"><div class="sc-il">Zile lucrate</div><div class="sc-iv">${days.length}</div></div>
+        <div class="sc-item"><div class="sc-il">Saptamani</div><div class="sc-iv">${weekSet.size}</div></div>
+        <div class="sc-item"><div class="sc-il">Carte munca dedusa</div><div class="sc-iv" style="color:#ff7800">-${fmtInt(totalCM)} RON</div></div>
+        <div class="sc-item"><div class="sc-il">Total ore</div><div class="sc-iv">${days.reduce((a,d)=>a+(parseFloat(d.ore)||0),0)} h</div></div>
+      </div>
+    </div>
+    ${fuels.length>0?`<div class="sum-card">
+      <div class="sc-lbl">Cheltuieli carburant</div>
+      <div class="sc-val b">${fmtInt(Math.round(totalFuelNet))} <span>RON</span></div>
+      <div class="sc-grid">
+        <div class="sc-item"><div class="sc-il">Bonuri salvate</div><div class="sc-iv">${fuels.length}</div></div>
+        <div class="sc-item"><div class="sc-il">Total litri</div><div class="sc-iv">${fmt(fuels.reduce((a,f)=>a+(parseFloat(f.litri)||0),0),1)} L</div></div>
+        <div class="sc-item"><div class="sc-il">Brut platit</div><div class="sc-iv">${fmtInt(Math.round(totalFuelNet+totalFuelDec))} RON</div></div>
+        <div class="sc-item"><div class="sc-il">Decontat de sef</div><div class="sc-iv" style="color:#38bdf8">-${fmtInt(Math.round(totalFuelDec))} RON</div></div>
+      </div>
+    </div>`:''}
+    <div class="sec-title">Detalii pe luni</div>
+    ${allMK.map(mk=>{
+      const mW=grouped[mk]||{},mF=fm[mk]||[];
+      const mD=Object.values(mW).flat();
+      const brut=mD.reduce((a,d)=>a+calcDay(d).total,0);
+      const cm=Object.keys(mW).length*CARTE_MUNCA,salNet=brut-cm;
+      const fNet=mF.reduce((a,f)=>a+calcFuel(f).net,0);
+      const mp=salNet-fNet;
+      return`<div class="sum-card" style="background:${mp>=0?'linear-gradient(135deg,#0b1f0d,#091a12)':'linear-gradient(135deg,#1f0b0b,#1a0909)'};border:1px solid ${mp>=0?'rgba(74,222,128,.1)':'rgba(248,113,113,.1)'}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+          <div>
+            <div style="font-size:15px;font-weight:600;color:#777;text-transform:capitalize">${monthLabel(mk)}</div>
+            <div style="font-size:12px;font-weight:400;color:#3a3a3a;margin-top:2px">${mD.length} zile · ${Object.keys(mW).length} saptamani</div>
+          </div>
+          <div style="font-size:22px;font-weight:700;color:${mp>=0?'#4ade80':'#f87171'}">${fmtInt(Math.round(mp))} RON</div>
+        </div>
+        <div class="sc-grid">
+          ${mD.length>0?`<div class="sc-item"><div class="sc-il">Salariu net</div><div class="sc-iv">+${fmtInt(Math.round(salNet))} RON</div></div>`:''}
+          ${mF.length>0?`<div class="sc-item"><div class="sc-il">Carburant real</div><div class="sc-iv" style="color:#38bdf8">-${fmtInt(Math.round(fNet))} RON</div></div>`:''}
+          ${mD.length>0?`<div class="sc-item"><div class="sc-il">Brut incasat</div><div class="sc-iv" style="color:#555">${fmtInt(Math.round(brut))} RON</div></div>`:''}
+          ${mD.length>0?`<div class="sc-item"><div class="sc-il">Carte munca</div><div class="sc-iv" style="color:#ff7800">-${fmtInt(cm)} RON</div></div>`:''}
+        </div>
+      </div>`;
+    }).join('')}`;
 }
 
-function editFuel(id){
-  editFuelId=id;
-  currentTab='fuel';
-  switchTab('fuel');
-}
-
-function confirmDelete(type,id){
+function askDelete(type,id,msg){
   pendingDelete={type,id};
-  document.getElementById('confirm-msg').textContent = type==='day' ? 'Stergi aceasta zi?' : 'Stergi acest bon de carburant?';
+  document.getElementById('confirm-msg').textContent=msg;
   document.getElementById('confirm-modal').style.display='flex';
 }
-
-function cancelDelete(){
-  pendingDelete=null;
-  document.getElementById('confirm-modal').style.display='none';
-}
-
+function cancelDelete(){pendingDelete=null;document.getElementById('confirm-modal').style.display='none';}
 function doDelete(){
-  if(!pendingDelete) return;
-  if(pendingDelete.type==='day'){
-    days=days.filter(d=>d.id!==pendingDelete.id);
-    saveDays();
-  } else {
-    fuels=fuels.filter(f=>f.id!==pendingDelete.id);
-    saveFuels();
-  }
+  if(!pendingDelete)return;
+  if(pendingDelete.type==='day'){days=days.filter(d=>d.id!==pendingDelete.id);saveDays();}
+  if(pendingDelete.type==='fuel'){fuels=fuels.filter(f=>f.id!==pendingDelete.id);saveFuels();}
   pendingDelete=null;
   document.getElementById('confirm-modal').style.display='none';
   render();
 }
-
-function renderHistory(){
-  if(!days.length) return '<div class="empty"><span class="empty-icon">📭</span>Nu exista zile inca. Adauga una mai intai.</div>';
-  const grouped=groupDays();
-  const months=Object.keys(grouped).sort().reverse();
-  return months.map(mk=>{
-    const weeks=Object.keys(grouped[mk]).sort().reverse();
-    const monthHtml = weeks.map(wk=>{
-      const weekDays = grouped[mk][wk].sort((a,b)=>new Date(b.data)-new Date(a.data));
-      const weekTotal = weekDays.reduce((sum,d)=>sum+calcDay(d).total,0);
-      return `<div class="month-row">
-        <div>
-          <div class="month-row-name">${weekLabel(wk)}</div>
-          <div class="month-row-sub">${weekDays.length} zile</div>
-        </div>
-        <div class="month-row-right">
-          <div class="month-row-net">${fmt(weekTotal)} RON</div>
-          <div class="month-row-meta">Total saptamana</div>
-        </div>
-      </div>
-      ${weekDays.map(d=>{
-        const {total}=calcDay(d);
-        return `<div class="week-row">
-          <div>
-            <div class="week-row-label">${dayLabel(d.data)}</div>
-            <div class="week-row-sub">${d.nota||'Fara nota'}</div>
-          </div>
-          <div class="week-row-right">
-            <div class="week-row-net">${fmt(total)} RON</div>
-            <div class="week-row-meta">${d.comenzi||0} + ${d.bonusuri||0}</div>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:12px;">
-          <button class="ic" style="flex:1;" onclick="editDay(${d.id})">Editeaza</button>
-          <button class="ic red" style="flex:1;" onclick="confirmDelete('day',${d.id})">Sterge</button>
-        </div>`;
-      }).join('')}`;
-    }).join('');
-    return `<div class="card"><div class="card-title">${monthLabel(mk)}</div>${monthHtml}</div>`;
-  }).join('');
-}
-
-function renderStats(){
-  const totalDays = days.length;
-  const totalEarnings = days.reduce((sum,d)=>sum+calcDay(d).total,0);
-  const avgDay = totalDays? totalEarnings/totalDays : 0;
-  const totalFuel = fuels.reduce((sum,f)=>sum+calcFuel(f).total,0);
-  const totalFuelDecont = fuels.reduce((sum,f)=>sum+calcFuel(f).decontare,0);
-  const totalFuelNet = fuels.reduce((sum,f)=>sum+calcFuel(f).net,0);
-  return `<div class="card">
-    <div class="card-title">Sumar general</div>
-    <div class="sc-grid">
-      <div class="sc-item"><div class="sc-il">Zile inregistrate</div><div class="sc-iv">${fmtInt(totalDays)}</div></div>
-      <div class="sc-item"><div class="sc-il">Castig total</div><div class="sc-iv">${fmt(totalEarnings)} RON</div></div>
-      <div class="sc-item"><div class="sc-il">Medie pe zi</div><div class="sc-iv">${fmt(avgDay)} RON</div></div>
-      <div class="sc-item"><div class="sc-il">Consum carburant</div><div class="sc-iv">${fmt(totalFuel)} RON</div></div>
-      <div class="sc-item"><div class="sc-il">Decontari</div><div class="sc-iv">${fmt(totalFuelDecont)} RON</div></div>
-      <div class="sc-item"><div class="sc-il">Net carburant</div><div class="sc-iv">${fmt(totalFuelNet)} RON</div></div>
-    </div>
-  </div>`;
-}
-
 loadData();
 </script>
-</body>
-</html>
