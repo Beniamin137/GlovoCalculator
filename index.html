@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glovo Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  #gapp{font-family:'Inter',sans-serif;background:#090909;color:#d4d0c8;min-height:600px;max-width:480px;margin:0 auto;padding-bottom:80px;font-size:14px;line-height:1.5;}
+
+  .hdr{background:linear-gradient(135deg,#d95400 0%,#ff9200 100%);padding:28px 20px 20px;position:relative;overflow:hidden;}
+  .hdr::after{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,0.07);pointer-events:none;}
+  .hdr h1{font-family:'Inter',sans-serif;font-size:26px;font-weight:700;color:#fff;letter-spacing:3px;position:relative;text-transform:uppercase;}
+  .hdr-sub{font-size:13px;color:rgba(255,255,255,0.65);margin-top:4px;position:relative;font-weight:400;}
+  .badges{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;position:relative;}
+  .badge{background:rgba(0,0,0,0.22);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.85);border:1px solid rgba(255,255,255,0.12);}
+
+  .tabs{display:flex;background:#111;border-bottom:2px solid #1c1c1c;position:sticky;top:0;z-index:10;}
+  .tb{flex:1;padding:13px 4px;background:none;border:none;color:#555;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:color .2s;position:relative;}
+  .tb.active{color:#ff7800;}
+  .tb.active::after{content:'';position:absolute;bottom:-2px;left:20%;right:20%;height:2px;background:#ff7800;border-radius:2px 2px 0 0;}
+
+  .content{padding:16px;}
+  .card{background:#131313;border:1px solid #1d1d1d;border-radius:16px;padding:20px;margin-bottom:14px;}
+  .card-title{font-size:15px;font-weight:600;color:#e8e4dc;margin-bottom:18px;}
+
+  .field{margin-bottom:13px;}
+  .field label{display:block;font-size:12px;font-weight:500;color:#666;margin-bottom:5px;}
+  input[type=text],input[type=date],input[type=number],textarea{width:100%;background:#0d0d0d;border:1px solid #202020;border-radius:9px;color:#e0dcd4;font-family:'Inter',sans-serif;font-size:14px;font-weight:400;padding:11px 14px;transition:border-color .2s;outline:none;box-sizing:border-box;}
+  input:focus,textarea:focus{border-color:#ff7800;}
+  textarea{resize:vertical;min-height:54px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px;}
+
+  .notice{display:flex;align-items:center;gap:9px;background:rgba(255,120,0,.07);border:1px solid rgba(255,120,0,.16);border-radius:9px;padding:11px 14px;margin-bottom:13px;font-size:13px;font-weight:400;color:#ff9a40;}
+
+  .preview{background:#0d0d0d;border:1px solid #1d1d1d;border-radius:10px;padding:14px;margin-bottom:13px;}
+  .pr{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:6px 0;color:#555;border-bottom:1px solid #181818;}
+  .pr:last-child{border-bottom:none;}
+  .pr.hl{color:#d4d0c8;font-size:16px;font-weight:600;padding-top:10px;margin-top:4px;}
+  .pr span:first-child{font-weight:400;}
+  .pr span:last-child{font-weight:600;}
+
+  .btn{width:100%;padding:13px;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;}
+  .btn-or{background:linear-gradient(135deg,#d95400,#ff9200);color:#fff;}
+  .btn-bl{background:linear-gradient(135deg,#0369a1,#38bdf8);color:#fff;}
+  .btn-gh{background:transparent;border:1px solid #222;color:#555;margin-top:8px;}
+
+  .toast{text-align:center;padding:10px;border-radius:9px;font-weight:600;font-size:13px;margin-top:11px;}
+
+  .breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:14px;font-size:13px;color:#444;flex-wrap:wrap;}
+  .bc-btn{background:none;border:none;color:#ff7800;font-size:13px;font-weight:500;cursor:pointer;padding:0;font-family:'Inter',sans-serif;}
+  .bc-sep{color:#333;}
+
+  .month-row{display:flex;align-items:center;justify-content:space-between;background:#131313;border:1px solid #1d1d1d;border-radius:12px;padding:14px 16px;margin-bottom:9px;cursor:pointer;transition:background .15s;}
+  .month-row:hover{background:#171717;}
+  .month-row-name{font-size:15px;font-weight:600;color:#ff7800;}
+  .month-row-sub{font-size:12px;font-weight:400;color:#444;margin-top:3px;}
+  .month-row-right{text-align:right;}
+  .month-row-net{font-size:18px;font-weight:700;color:#4ade80;}
+  .month-row-meta{font-size:12px;font-weight:400;color:#3a3a3a;margin-top:2px;}
+
+  .week-row{display:flex;align-items:center;justify-content:space-between;background:#131313;border:1px solid #1d1d1d;border-radius:11px;padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:background .15s;}
+  .week-row:hover{background:#171717;}
+  .week-row-label{font-size:14px;font-weight:600;color:#aaa;}
+  .week-row-sub{font-size:12px;font-weight:400;color:#3a3a3a;margin-top:2px;}
+  .week-row-right{text-align:right;}
+  .week-row-net{font-size:16px;font-weight:700;color:#4ade80;}
+  .week-row-meta{font-size:12px;font-weight:400;color:#3a3a3a;margin-top:2px;}
+
+  .day-card{background:#0f0f0f;border:1px solid #1a1a1a;border-radius:11px;padding:14px;margin-bottom:9px;}
+  .day-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px;}
+  .day-title{font-size:14px;font-weight:600;color:#d8d4cb;}
+  .day-sub{font-size:12px;font-weight:400;color:#3a3a3a;margin-top:3px;}
+  .day-actions{display:flex;gap:6px;flex-shrink:0;}
+  .ic{background:#181818;border:1px solid #222;border-radius:7px;color:#484848;padding:6px 10px;font-size:13px;cursor:pointer;transition:all .15s;}
+  .ic:hover{color:#ccc;background:#222;}
+  .ic.red:hover{background:#250d0d;border-color:#3a1414;color:#f87171;}
+
+  .sg{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .sb{background:#141414;border-radius:8px;padding:9px 11px;}
+  .sb.g{background:rgba(74,222,128,.05);}
+  .sb.o{background:rgba(255,120,0,.05);}
+  .sl{font-size:11px;font-weight:500;color:#444;margin-bottom:4px;}
+  .sv{font-size:15px;font-weight:600;color:#aaa;}
+  .sv.green{color:#4ade80;}
+  .sv.orange{color:#ff7800;}
+
+  .day-note{margin-top:10px;font-size:13px;font-weight:400;color:#888;line-height:1.6;padding:10px 12px;background:#141414;border-radius:8px;border-left:2px solid #2a2a2a;}
+
+  .week-summary{background:#0d0d0d;border:1px solid #191919;border-radius:11px;padding:14px 16px;margin-bottom:12px;}
+  .ws-title{font-size:13px;font-weight:600;color:#666;margin-bottom:10px;}
+  .ws-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .ws-item{font-size:13px;font-weight:400;color:#555;}
+  .ws-item b{font-weight:600;color:#777;}
+  .ws-item.green b{color:#4ade80;}
+  .ws-item.orange b{color:#ff7800;}
+
+  .empty{text-align:center;color:#2c2c2c;padding:50px 20px;font-size:14px;}
+  .empty-icon{font-size:44px;display:block;margin-bottom:11px;}
+
+  .profit-card{border-radius:16px;padding:22px;margin-bottom:14px;text-align:center;}
+  .profit-card.g{background:linear-gradient(135deg,#071a0f,#09201a);border:1px solid rgba(74,222,128,.14);}
+  .profit-card.r{background:linear-gradient(135deg,#1a0707,#200a0a);border:1px solid rgba(248,113,113,.14);}
+  .pc-lbl{font-size:12px;font-weight:500;color:#555;margin-bottom:8px;letter-spacing:.5px;}
+  .pc-val{font-size:42px;font-weight:700;line-height:1;}
+  .pc-val.g{color:#4ade80;}.pc-val.r{color:#f87171;}
+  .pc-sub{font-size:13px;font-weight:400;color:#444;margin-top:8px;}
+
+  .sum-card{background:#131313;border:1px solid #1d1d1d;border-radius:16px;padding:20px;margin-bottom:14px;}
+  .sc-lbl{font-size:12px;font-weight:500;color:#555;margin-bottom:5px;letter-spacing:.3px;}
+  .sc-val{font-size:30px;font-weight:700;color:#aaa;}
+  .sc-val.g{color:#4ade80;}.sc-val.b{color:#38bdf8;}
+  .sc-val span{font-size:16px;color:#333;font-weight:400;margin-left:3px;}
+  .sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px;}
+  .sc-item{background:#0d0d0d;border-radius:9px;padding:10px 12px;}
+  .sc-il{font-size:11px;font-weight:500;color:#3a3a3a;margin-bottom:4px;}
+  .sc-iv{font-size:15px;font-weight:600;color:#888;}
+
+  .sec-title{font-size:12px;font-weight:500;color:#3a3a3a;letter-spacing:.5px;margin:18px 0 10px;text-transform:uppercase;}
+  .cui{display:inline-flex;align-items:center;gap:6px;background:#131313;border:1px solid #1d1d1d;border-radius:8px;padding:7px 13px;font-size:13px;font-weight:500;color:#38bdf8;margin-bottom:14px;}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .modal-box{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:24px;max-width:300px;width:100%;text-align:center;}
+  .modal-box p{font-size:14px;font-weight:400;color:#aaa;line-height:1.6;margin-bottom:20px;}
+</style>
+</head>
+<body>
+<div id="gapp">
+  <div class="hdr">
+    <h1>GLOVO</h1>
+    <div class="hdr-sub">Calculator zilnic, saptamanal & lunar</div>
+    <div class="badges">
+      <span class="badge">Carte de munca: 220 RON / sapt</span>
+      <span class="badge">Decontare: 5% / luna</span>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tb active" id="tab-add" onclick="switchTab('add')">+ Adauga</button>
+    <button class="tb" id="tab-history" onclick="switchTab('history')">Istoric</button>
+    <button class="tb" id="tab-fuel" onclick="switchTab('fuel')">Carburant</button>
+    <button class="tb" id="tab-stats" onclick="switchTab('stats')">Sumar</button>
+  </div>
+  <div class="content" id="main-content"></div>
+  <div id="confirm-modal" style="display:none;" class="modal-overlay">
+    <div class="modal-box">
+      <div style="font-size:28px;margin-bottom:10px">🗑️</div>
+      <p id="confirm-msg"></p>
+      <div style="display:flex;gap:10px;">
+        <button onclick="cancelDelete()" style="flex:1;padding:11px;background:#1e1e1e;border:1px solid #2a2a2a;border-radius:8px;color:#666;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;cursor:pointer;">Anuleaza</button>
+        <button onclick="doDelete()" style="flex:1;padding:11px;background:#dc2626;border:none;border-radius:8px;color:#fff;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;cursor:pointer;">Sterge</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const CARTE_MUNCA=220, FUEL_RATE=0.05, CUI="RO49730377";
+let days=[], fuels=[], currentTab='add', histNav=null, editDayId=null, editFuelId=null, pendingDelete=null;
+
+function fmt(n,dec=2){ return Number(n).toLocaleString('ro-RO',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+function fmtInt(n){ return Number(n).toLocaleString('ro-RO'); }
+
+function loadData(){
+  try{const r=localStorage.getItem('glovo_days');if(r)days=JSON.parse(r);}catch(e){days=[];}
+  try{const r=localStorage.getItem('glovo_fuels');if(r)fuels=JSON.parse(r);}catch(e){fuels=[];}
+  render();
+}
+function saveDays(){try{localStorage.setItem('glovo_days',JSON.stringify(days));}catch(e){}}
+function saveFuels(){try{localStorage.setItem('glovo_fuels',JSON.stringify(fuels));}catch(e){}}
+
+function today(){return new Date().toISOString().slice(0,10);}
+function getMonthKey(d){return d?d.slice(0,7):'unknown';}
+function getWeekKey(dateStr){
+  if(!dateStr)return 'unknown';
+  const d=new Date(dateStr),day=d.getDay()===0?7:d.getDay();
+  const mon=new Date(d);mon.setDate(d.getDate()-day+1);
+  return mon.toISOString().slice(0,10);
+}
+function weekLabel(wk){
+  const mon=new Date(wk),sun=new Date(wk);sun.setDate(mon.getDate()+6);
+  const f=d=>d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});
+  return f(mon)+' – '+f(sun);
+}
+function monthLabel(mk){
+  const [y,m]=mk.split('-');
+  return new Date(+y,+m-1,1).toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
+}
+function dayLabel(ds){return new Date(ds).toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'});}
+function calcDay(d){const c=parseFloat(d.comenzi)||0,b=parseFloat(d.bonusuri)||0;return{comenzi:c,bonusuri:b,total:c+b};}
+function calcFuel(f){const l=parseFloat(f.litri)||0,p=parseFloat(f.pret_litru)||0,total=l*p,dec=total*FUEL_RATE;return{litri:l,pret:p,total,decontare:dec,net:total-dec};}
+function groupDays(){
+  const r={};
+  days.forEach(d=>{const mk=getMonthKey(d.data),wk=getWeekKey(d.data);if(!r[mk])r[mk]={};if(!r[mk][wk])r[mk][wk]=[];r[mk][wk].push(d);});
+  return r;
+}
+function getFuelMonths(){
+  const fm={};
+  fuels.forEach(f=>{const mk=getMonthKey(f.data);if(!fm[mk])fm[mk]=[];fm[mk].push(f);});
+  return fm;
+}
+
+function switchTab(t){
+  currentTab=t;
+  if(t==='history')histNav=null;
+  ['add','history','fuel','stats'].forEach(x=>{document.getElementById('tab-'+x).className='tb'+(x===t?' active':'');});
+  render();
+}
+
+function render(){
+  const c=document.getElementById('main-content');
+  if(currentTab==='add') renderAdd();
+  else if(currentTab==='history') c.innerHTML=renderHistory();
+  else if(currentTab==='fuel') renderFuel();
+  else if(currentTab==='stats') c.innerHTML=renderStats();
+}
+
+function renderAdd(){
+  const c=document.getElementById('main-content');
+  const editing=editDayId!==null;
+  const d=editing?days.find(x=>x.id===editDayId):null;
+  if(!document.getElementById('f-comenzi')){
+    c.innerHTML=`
+      <div class="card">
+        <div class="card-title" id="add-title"></div>
+        <div class="field"><label>Data</label><input type="date" id="f-data"/></div>
+        <div class="row2">
+          <div class="field" style="margin-bottom:0"><label>Castiguri comenzi (RON)</label><input type="number" id="f-comenzi" placeholder="0.00" min="0" step="0.01"/></div>
+          <div class="field" style="margin-bottom:0"><label>Ore lucrate</label><input type="number" id="f-ore" placeholder="0" min="0" step="0.5"/></div>
+        </div>
+        <div class="field" style="margin-top:13px"><label>Bonusuri / Tip-uri (RON)</label><input type="number" id="f-bonusuri" placeholder="0.00" min="0" step="0.01"/></div>
+        <div class="field"><label>Notite</label><textarea id="f-nota" placeholder="Ex: vreme rea, zone aglomerate..."></textarea></div>
+        <div class="notice">Carte de munca <b>220 RON</b> se deduce o data pe saptamana</div>
+        <div id="day-preview"></div>
+        <button class="btn btn-or" id="add-btn" onclick="submitDay()"></button>
+        <div id="day-toast" style="display:none" class="toast"></div>
+        <button class="btn btn-gh" id="cancel-edit-btn" style="display:none" onclick="cancelEditDay()">Anuleaza editarea</button>
+      </div>`;
+    document.getElementById('f-comenzi').addEventListener('input',updateDayPreview);
+    document.getElementById('f-bonusuri').addEventListener('input',updateDayPreview);
+  }
+  document.getElementById('add-title').textContent=editing?'Editeaza ziua':'Adauga zi noua';
+  document.getElementById('add-btn').textContent=editing?'Salveaza modificarile':'Salveaza ziua';
+  document.getElementById('cancel-edit-btn').style.display=editing?'block':'none';
+  if(editing&&d){
+    document.getElementById('f-data').value=d.data||today();
+    document.getElementById('f-comenzi').value=d.comenzi||'';
+    document.getElementById('f-ore').value=d.ore||'';
+    document.getElementById('f-bonusuri').value=d.bonusuri||'';
+    document.getElementById('f-nota').value=d.nota||'';
+  } else if(!editing&&!document.getElementById('f-data').value){
+    document.getElementById('f-data').value=today();
+  }
+  updateDayPreview();
+}
+
+function updateDayPreview(){
+  const c=parseFloat(document.getElementById('f-comenzi')?.value)||0;
+  const b=parseFloat(document.getElementById('f-bonusuri')?.value)||0;
+  const el=document.getElementById('day-preview');if(!el)return;
+  el.innerHTML=c>0?`<div class="preview">
+    <div class="pr"><span>Comenzi</span><span>+${fmt(c)} RON</span></div>
+    ${b>0?`<div class="pr"><span>Bonusuri</span><span>+${fmt(b)} RON</span></div>`:''}
+    <div class="pr hl"><span>Total zi</span><span style="color:#4ade80">+${fmt(c+b)} RON</span></div>
+  </div>`:'';
+}
+
+function submitDay(){
+  const data=document.getElementById('f-data').value;
+  const comenzi=document.getElementById('f-comenzi').value;
+  const ore=document.getElementById('f-ore').value;
+  const bonusuri=document.getElementById('f-bonusuri').value;
+  const nota=document.getElementById('f-nota').value;
+  if(!comenzi)return;
+  if(editDayId!==null){days=days.map(d=>d.id===editDayId?{id:editDayId,data,comenzi,ore,bonusuri,nota}:d);editDayId=null;}
+  else days.push({id:Date.now(),data,comenzi,ore,bonusuri,nota});
+  saveDays();
+  document.getElementById('f-data').value=today();
+  ['f-comenzi','f-ore','f-bonusuri','f-nota'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('day-preview').innerHTML='';
+  document.getElementById('add-title').textContent='Adauga zi noua';
+  document.getElementById('add-btn').textContent='Salveaza ziua';
+  document.getElementById('cancel-edit-btn').style.display='none';
+  const t=document.getElementById('day-toast');
+  t.textContent='Zi salvata cu succes!';t.style.background='#166534';t.style.color='#86efac';t.style.display='block';
+  setTimeout(()=>t.style.display='none',2000);
+}
+
+function cancelEditDay(){editDayId=null;document.getElementById('main-content').innerHTML='';renderAdd();}
+
+function renderFuel(){
+  const c=document.getElementById('main-content');
+  const editing=editFuelId!==null;
+  const ef=editing?fuels.find(x=>x.id===editFuelId):null;
+  if(!document.getElementById('ff-litri')){
+    c.innerHTML=`
+      <div class="cui">CUI firma: ${CUI}</div>
+      <div class="card">
+        <div class="card-title" id="fuel-title"></div>
+        <div class="field"><label>Data alimentarii</label><input type="date" id="ff-data"/></div>
+        <div class="row2">
+          <div class="field" style="margin-bottom:0"><label>Litri</label><input type="number" id="ff-litri" placeholder="0.00" min="0" step="0.01"/></div>
+          <div class="field" style="margin-bottom:0"><label>Pret per litru (RON)</label><input type="number" id="ff-pret" placeholder="7.50" min="0" step="0.01"/></div>
+        </div>
+        <div class="field" style="margin-top:13px"><label>Statie / Notite</label><textarea id="ff-nota" placeholder="Ex: OMV, Rompetrol, benzina..."></textarea></div>
+        <div id="fuel-preview"></div>
+        <button class="btn btn-bl" id="fuel-btn" onclick="submitFuel()"></button>
+        <div id="fuel-toast" style="display:none" class="toast"></div>
+        <button class="btn btn-gh" id="cancel-fuel-btn" style="display:none" onclick="cancelEditFuel()">Anuleaza editarea</button>
+      </div>
+      <div id="fuel-list"></div>`;
+    document.getElementById('ff-litri').addEventListener('input',updateFuelPreview);
+    document.getElementById('ff-pret').addEventListener('input',updateFuelPreview);
+  }
+  document.getElementById('fuel-title').textContent=editing?'Editeaza bon':'Adauga bon carburant';
+  document.getElementById('fuel-btn').textContent=editing?'Salveaza modificarile':'Salveaza bon';
+  document.getElementById('cancel-fuel-btn').style.display=editing?'block':'none';
+  if(editing&&ef){
+    document.getElementById('ff-data').value=ef.data||today();
+    document.getElementById('ff-litri').value=ef.litri||'';
+    document.getElementById('ff-pret').value=ef.pret_litru||'';
+    document.getElementById('ff-nota').value=ef.nota||'';
+  } else if(!editing&&!document.getElementById('ff-data').value){
+    document.getElementById('ff-data').value=today();
+  }
+  updateFuelPreview();
+  document.getElementById('fuel-list').innerHTML=renderFuelList();
+}
+
+function updateFuelPreview(){
+  const l=parseFloat(document.getElementById('ff-litri')?.value)||0;
+  const p=parseFloat(document.getElementById('ff-pret')?.value)||0;
+  const total=l*p,dec=total*FUEL_RATE,net=total-dec;
+  const el=document.getElementById('fuel-preview');if(!el)return;
+  el.innerHTML=l>0?`<div class="preview">
+    <div class="pr"><span>Litri</span><span>${fmt(l,2)} L</span></div>
+    <div class="pr"><span>Pret per litru</span><span>${fmt(p)} RON</span></div>
+    <div class="pr"><span>Total</span><span>${fmt(total)} RON</span></div>
+    <div class="pr"><span>Decontare</span><span>${fmt(dec)} RON</span></div>
+    <div class="pr hl"><span>Net</span><span style="color:#4ade80">${fmt(net)} RON</span></div>
+  </div>`:'';
+}
+
+function renderFuelList(){
+  if(!fuels.length) return '<div class="empty"><span class="empty-icon">⛽</span>Nu exista bonuri de combustibil.</div>';
+  const sorted=[...fuels].sort((a,b)=>new Date(b.data)-new Date(a.data));
+  return sorted.map(f=>{
+    const l=parseFloat(f.litri)||0;
+    const p=parseFloat(f.pret_litru)||0;
+    const {total,decontare,net}=calcFuel(f);
+    return `<div class="day-card">
+      <div class="day-hdr">
+        <div>
+          <div class="day-title">${dayLabel(f.data)}</div>
+          <div class="day-sub">${f.nota||'Fara detalii'}</div>
+        </div>
+        <div class="day-actions">
+          <button class="ic" onclick="editFuel(${f.id})">Editeaza</button>
+          <button class="ic red" onclick="confirmDelete('fuel',${f.id})">Sterge</button>
+        </div>
+      </div>
+      <div class="sg">
+        <div class="sb"><div class="sl">Litri</div><div class="sv">${fmt(l,2)} L</div></div>
+        <div class="sb"><div class="sl">Pret/litru</div><div class="sv">${fmt(p)} RON</div></div>
+      </div>
+      <div class="ws-grid" style="margin-top:12px;">
+        <div class="ws-item"><b>Total</b> ${fmt(total)} RON</div>
+        <div class="ws-item orange"><b>Decontare</b> ${fmt(decontare)} RON</div>
+        <div class="ws-item green"><b>Net</b> ${fmt(net)} RON</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function submitFuel(){
+  const data=document.getElementById('ff-data').value;
+  const litri=document.getElementById('ff-litri').value;
+  const pret=document.getElementById('ff-pret').value;
+  const nota=document.getElementById('ff-nota').value;
+  if(!litri||!pret) return;
+  if(editFuelId!==null){
+    fuels=fuels.map(f=>f.id===editFuelId?{id:editFuelId,data,litri,pret_litru:pret,nota}:f);
+    editFuelId=null;
+  } else {
+    fuels.push({id:Date.now(),data,litri,pret_litru:pret,nota});
+  }
+  saveFuels();
+  document.getElementById('ff-data').value=today();
+  ['ff-litri','ff-pret','ff-nota'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('fuel-preview').innerHTML='';
+  document.getElementById('fuel-title').textContent='Adauga bon carburant';
+  document.getElementById('fuel-btn').textContent='Salveaza bon';
+  document.getElementById('cancel-fuel-btn').style.display='none';
+  const t=document.getElementById('fuel-toast');
+  t.textContent='Bon salvat cu succes!';t.style.background='#0c4a6e';t.style.color='#dbeafe';t.style.display='block';
+  setTimeout(()=>t.style.display='none',2000);
+  renderFuel();
+}
+
+function cancelEditFuel(){
+  editFuelId=null;
+  renderFuel();
+}
+
+function editDay(id){
+  editDayId=id;
+  currentTab='add';
+  switchTab('add');
+}
+
+function editFuel(id){
+  editFuelId=id;
+  currentTab='fuel';
+  switchTab('fuel');
+}
+
+function confirmDelete(type,id){
+  pendingDelete={type,id};
+  document.getElementById('confirm-msg').textContent = type==='day' ? 'Stergi aceasta zi?' : 'Stergi acest bon de carburant?';
+  document.getElementById('confirm-modal').style.display='flex';
+}
+
+function cancelDelete(){
+  pendingDelete=null;
+  document.getElementById('confirm-modal').style.display='none';
+}
+
+function doDelete(){
+  if(!pendingDelete) return;
+  if(pendingDelete.type==='day'){
+    days=days.filter(d=>d.id!==pendingDelete.id);
+    saveDays();
+  } else {
+    fuels=fuels.filter(f=>f.id!==pendingDelete.id);
+    saveFuels();
+  }
+  pendingDelete=null;
+  document.getElementById('confirm-modal').style.display='none';
+  render();
+}
+
+function renderHistory(){
+  if(!days.length) return '<div class="empty"><span class="empty-icon">📭</span>Nu exista zile inca. Adauga una mai intai.</div>';
+  const grouped=groupDays();
+  const months=Object.keys(grouped).sort().reverse();
+  return months.map(mk=>{
+    const weeks=Object.keys(grouped[mk]).sort().reverse();
+    const monthHtml = weeks.map(wk=>{
+      const weekDays = grouped[mk][wk].sort((a,b)=>new Date(b.data)-new Date(a.data));
+      const weekTotal = weekDays.reduce((sum,d)=>sum+calcDay(d).total,0);
+      return `<div class="month-row">
+        <div>
+          <div class="month-row-name">${weekLabel(wk)}</div>
+          <div class="month-row-sub">${weekDays.length} zile</div>
+        </div>
+        <div class="month-row-right">
+          <div class="month-row-net">${fmt(weekTotal)} RON</div>
+          <div class="month-row-meta">Total saptamana</div>
+        </div>
+      </div>
+      ${weekDays.map(d=>{
+        const {total}=calcDay(d);
+        return `<div class="week-row">
+          <div>
+            <div class="week-row-label">${dayLabel(d.data)}</div>
+            <div class="week-row-sub">${d.nota||'Fara nota'}</div>
+          </div>
+          <div class="week-row-right">
+            <div class="week-row-net">${fmt(total)} RON</div>
+            <div class="week-row-meta">${d.comenzi||0} + ${d.bonusuri||0}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button class="ic" style="flex:1;" onclick="editDay(${d.id})">Editeaza</button>
+          <button class="ic red" style="flex:1;" onclick="confirmDelete('day',${d.id})">Sterge</button>
+        </div>`;
+      }).join('')}`;
+    }).join('');
+    return `<div class="card"><div class="card-title">${monthLabel(mk)}</div>${monthHtml}</div>`;
+  }).join('');
+}
+
+function renderStats(){
+  const totalDays = days.length;
+  const totalEarnings = days.reduce((sum,d)=>sum+calcDay(d).total,0);
+  const avgDay = totalDays? totalEarnings/totalDays : 0;
+  const totalFuel = fuels.reduce((sum,f)=>sum+calcFuel(f).total,0);
+  const totalFuelDecont = fuels.reduce((sum,f)=>sum+calcFuel(f).decontare,0);
+  const totalFuelNet = fuels.reduce((sum,f)=>sum+calcFuel(f).net,0);
+  return `<div class="card">
+    <div class="card-title">Sumar general</div>
+    <div class="sc-grid">
+      <div class="sc-item"><div class="sc-il">Zile inregistrate</div><div class="sc-iv">${fmtInt(totalDays)}</div></div>
+      <div class="sc-item"><div class="sc-il">Castig total</div><div class="sc-iv">${fmt(totalEarnings)} RON</div></div>
+      <div class="sc-item"><div class="sc-il">Medie pe zi</div><div class="sc-iv">${fmt(avgDay)} RON</div></div>
+      <div class="sc-item"><div class="sc-il">Consum carburant</div><div class="sc-iv">${fmt(totalFuel)} RON</div></div>
+      <div class="sc-item"><div class="sc-il">Decontari</div><div class="sc-iv">${fmt(totalFuelDecont)} RON</div></div>
+      <div class="sc-item"><div class="sc-il">Net carburant</div><div class="sc-iv">${fmt(totalFuelNet)} RON</div></div>
+    </div>
+  </div>`;
+}
+
+loadData();
+</script>
+</body>
+</html>
