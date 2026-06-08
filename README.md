@@ -1,2 +1,0 @@
-# Glovo
-Glovo Calculator
