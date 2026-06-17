@@ -30,12 +30,12 @@
 
     .field{margin-bottom:13px;}
     .field label{display:block;font-size:12px;font-weight:500;color:#666;margin-bottom:5px;}
-    input[type=text],input[type=date],input[type=number],textarea{width:100%;background:#0d0d0d;border:1px solid #202020;border-radius:9px;color:#e0dcd4;font-family:'Inter',sans-serif;font-size:14px;font-weight:400;padding:11px 14px;transition:border-color .2s;outline:none;box-sizing:border-box;}
+    input[type=text],input[type=date],input[type=number],textarea{width:100%;background:#0d0d0d;border:1px solid #202020;border-radius:9px;color:#e0dcd4;font-family:'Inter',sans-serif;font-size:14px;padding:10px;outline:none;}
     input:focus,textarea:focus{border-color:#ff7800;}
     textarea{resize:vertical;min-height:54px;}
     .row2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px;}
 
-    .notice{display:flex;align-items:center;gap:9px;background:rgba(255,120,0,.07);border:1px solid rgba(255,120,0,.16);border-radius:9px;padding:11px 14px;margin-bottom:13px;font-size:13px;font-weight:400;color:#ff9a40;}
+    .notice{display:flex;align-items:center;gap:9px;background:rgba(255,120,0,.07);border:1px solid rgba(255,120,0,.16);border-radius:9px;padding:11px 14px;margin-bottom:13px;font-size:13px;font-weight:400;}
 
     .preview{background:#0d0d0d;border:1px solid #1d1d1d;border-radius:10px;padding:14px;margin-bottom:13px;}
     .pr{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:6px 0;color:#555;border-bottom:1px solid #181818;}
@@ -50,12 +50,15 @@
     .btn-gh{background:transparent;border:1px solid #222;color:#555;margin-top:8px;}
 
     .toast{text-align:center;padding:10px;border-radius:9px;font-weight:600;font-size:13px;margin-top:11px;}
+    .toast.success{background:#166534;color:#86efac;}
+    .toast.error{background:#7f1d1d;color:#fca5a5;}
+    .toast.info{background:#0c4a6e;color:#7dd3fc;}
 
     .breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:14px;font-size:13px;color:#444;flex-wrap:wrap;}
     .bc-btn{background:none;border:none;color:#ff7800;font-size:13px;font-weight:500;cursor:pointer;padding:0;font-family:'Inter',sans-serif;}
     .bc-sep{color:#333;}
 
-    .month-row{display:flex;align-items:center;justify-content:space-between;background:#131313;border:1px solid #1d1d1d;border-radius:12px;padding:14px 16px;margin-bottom:9px;cursor:pointer;transition:background .15s;}
+    .month-row{display:flex;align-items:center;justify-content:space-between;background:#131313;border:1px solid #1d1d1d;border-radius:12px;padding:14px 16px;margin-bottom:9px;cursor:pointer;transition:background .2s;}
     .month-row:hover{background:#171717;}
     .month-row-name{font-size:15px;font-weight:600;color:#ff7800;}
     .month-row-sub{font-size:12px;font-weight:400;color:#444;margin-top:3px;}
@@ -63,7 +66,7 @@
     .month-row-net{font-size:18px;font-weight:700;color:#4ade80;}
     .month-row-meta{font-size:12px;font-weight:400;color:#3a3a3a;margin-top:2px;}
 
-    .week-row{display:flex;align-items:center;justify-content:space-between;background:#131313;border:1px solid #1d1d1d;border-radius:11px;padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:background .15s;}
+    .week-row{display:flex;align-items:center;justify-content:space-between;background:#131313;border:1px solid #1d1d1d;border-radius:11px;padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:background .2s;}
     .week-row:hover{background:#171717;}
     .week-row-label{font-size:14px;font-weight:600;color:#aaa;}
     .week-row-sub{font-size:12px;font-weight:400;color:#3a3a3a;margin-top:2px;}
@@ -89,7 +92,7 @@
     .sv.green{color:#4ade80;}
     .sv.orange{color:#ff7800;}
 
-    .day-note{margin-top:10px;font-size:13px;font-weight:400;color:#888;line-height:1.6;padding:10px 12px;background:#141414;border-radius:8px;border-left:2px solid #2a2a2a;}
+    .day-note{margin-top:10px;font-size:13px;font-weight:400;color:#888;line-height:1.6;padding:10px 12px;background:#141414;border-radius:8px;border-left:2px solid #2a2a2a;word-break:break-word;}
 
     .week-summary{background:#0d0d0d;border:1px solid #191919;border-radius:11px;padding:14px 16px;margin-bottom:12px;}
     .ws-title{font-size:13px;font-weight:600;color:#666;margin-bottom:10px;}
@@ -126,6 +129,12 @@
     .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;}
     .modal-box{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:24px;max-width:300px;width:100%;text-align:center;}
     .modal-box p{font-size:14px;font-weight:400;color:#aaa;line-height:1.6;margin-bottom:20px;}
+    .modal-btn-group{display:flex;gap:10px;}
+    .modal-btn{flex:1;padding:11px;border-radius:8px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;cursor:pointer;border:none;transition:all .15s;}
+    .modal-btn-cancel{background:#1e1e1e;border:1px solid #2a2a2a;color:#666;}
+    .modal-btn-delete{background:#dc2626;color:#fff;}
+    .modal-btn-cancel:hover{background:#262626;}
+    .modal-btn-delete:hover{background:#b91c1c;}
   </style>
 </head>
 <body>
@@ -151,9 +160,9 @@
     <div class="modal-box">
       <div style="font-size:28px;margin-bottom:10px">🗑️</div>
       <p id="confirm-msg"></p>
-      <div style="display:flex;gap:10px;">
-        <button onclick="cancelDelete()" style="flex:1;padding:11px;background:#1e1e1e;border:1px solid #2a2a2a;border-radius:8px;color:#666;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;cursor:pointer;">Anuleaza</button>
-        <button onclick="doDelete()" style="flex:1;padding:11px;background:#dc2626;border:none;border-radius:8px;color:#fff;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;cursor:pointer;">Sterge</button>
+      <div class="modal-btn-group">
+        <button onclick="cancelDelete()" class="modal-btn modal-btn-cancel">Anuleaza</button>
+        <button onclick="doDelete()" class="modal-btn modal-btn-delete">Sterge</button>
       </div>
     </div>
   </div>
@@ -170,6 +179,38 @@ if (!window.storage) {
 
 const CARTE_MUNCA=220, FUEL_RATE=0.05, CUI="RO49730377";
 let days=[], fuels=[], currentTab='add', histNav=null, editDayId=null, editFuelId=null, pendingDelete=null;
+let cachedGrouped=null, cachedGroupedTime=0;
+
+// 🔴 SECURITY: HTML Escape function to prevent XSS
+function escapeHtml(text) {
+  if (!text) return '';
+  const map = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  return String(text).replace(/[&<>"']/g, m => map[m]);
+}
+
+// 🟠 VALIDATION: Check if date is valid and not in future
+function isValidDate(dateStr) {
+  const d = new Date(dateStr);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return !isNaN(d.getTime()) && d <= today;
+}
+
+// 🟠 FEEDBACK: Show toast notifications
+function showToast(message, type = 'success') {
+  let toastEl = document.getElementById('day-toast') || document.getElementById('fuel-toast');
+  if (!toastEl) return;
+  toastEl.textContent = message;
+  toastEl.className = 'toast ' + type;
+  toastEl.style.display = 'block';
+  setTimeout(() => toastEl.style.display = 'none', 2500);
+}
 
 function fmt(n,dec=2){ return Number(n).toLocaleString('ro-RO',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
 function fmtInt(n){ return Number(n).toLocaleString('ro-RO'); }
@@ -179,8 +220,26 @@ async function loadData(){
   try{const r=await window.storage.get('glovo_fuels');if(r&&r.value)fuels=JSON.parse(r.value);}catch(e){fuels=[];}
   render();
 }
-async function saveDays(){try{await window.storage.set('glovo_days',JSON.stringify(days));}catch(e){}}
-async function saveFuels(){try{await window.storage.set('glovo_fuels',JSON.stringify(fuels));}catch(e){}}
+
+async function saveDays(){
+  try{
+    await window.storage.set('glovo_days',JSON.stringify(days));
+    return true;
+  }catch(e){
+    console.error('Error saving days:', e);
+    return false;
+  }
+}
+
+async function saveFuels(){
+  try{
+    await window.storage.set('glovo_fuels',JSON.stringify(fuels));
+    return true;
+  }catch(e){
+    console.error('Error saving fuels:', e);
+    return false;
+  }
+}
 
 function today(){return new Date().toISOString().slice(0,10);}
 function getMonthKey(d){return d?d.slice(0,7):'unknown';}
@@ -203,11 +262,19 @@ function dayLabel(ds){return new Date(ds).toLocaleDateString('ro-RO',{weekday:'l
 function calcDay(d){const c=parseFloat(d.comenzi)||0,b=parseFloat(d.bonusuri)||0;return{comenzi:c,bonusuri:b,total:c+b};}
 function calcFuel(f){const l=parseFloat(f.litri)||0,p=parseFloat(f.pret_litru)||0,total=l*p,dec=total*FUEL_RATE;return{litri:l,pret:p,total,decontare:dec,net:total-dec};}
 
+// 🟡 OPTIMIZATION: Cache grouping with TTL
 function groupDays(){
+  const now = Date.now();
+  if (cachedGrouped && now - cachedGroupedTime < 2000) {
+    return cachedGrouped;
+  }
   const r={};
   days.forEach(d=>{const mk=getMonthKey(d.data),wk=getWeekKey(d.data);if(!r[mk])r[mk]={};if(!r[mk][wk])r[mk][wk]=[];r[mk][wk].push(d);});
+  cachedGrouped = r;
+  cachedGroupedTime = now;
   return r;
 }
+
 function getFuelMonths(){
   const fm={};
   fuels.forEach(f=>{const mk=getMonthKey(f.data);if(!fm[mk])fm[mk]=[];fm[mk].push(f);});
@@ -291,16 +358,35 @@ function submitDay(){
   const ore=document.getElementById('f-ore').value;
   const bonusuri=document.getElementById('f-bonusuri').value;
   const nota=document.getElementById('f-nota').value;
-  if(!comenzi)return;
-  if(editDayId!==null){days=days.map(d=>d.id===editDayId?{id:editDayId,data,comenzi,ore,bonusuri,nota}:d);editDayId=null;}
-  else days.push({id:Date.now(),data,comenzi,ore,bonusuri,nota});
-  saveDays();
-  renderAdd();
-  const t=document.getElementById('day-toast');
-  if(t){
-    t.textContent='Zi salvata cu succes!';t.style.background='#166534';t.style.color='#86efac';t.style.display='block';
-    setTimeout(()=>t.style.display='none',2000);
+  
+  // 🟠 VALIDATION
+  if(!comenzi || parseFloat(comenzi) <= 0){
+    showToast('Castiguri comenzi obligatoriu si > 0!', 'error');
+    return;
   }
+  if(!isValidDate(data)){
+    showToast('Data invalida! Selecteaza o data din trecut sau azi.', 'error');
+    return;
+  }
+  
+  // 🟠 CACHE INVALIDATION
+  cachedGrouped = null;
+  
+  if(editDayId!==null){
+    days=days.map(d=>d.id===editDayId?{id:editDayId,data,comenzi,ore,bonusuri,nota}:d);
+    editDayId=null;
+  } else {
+    days.push({id:Date.now(),data,comenzi,ore,bonusuri,nota});
+  }
+  
+  saveDays().then(success => {
+    if(!success) {
+      showToast('Eroare la salvare! Incearca din nou.', 'error');
+      return;
+    }
+    renderAdd();
+    showToast('Zi salvata cu succes!', 'success');
+  });
 }
 
 function cancelEditDay(){editDayId=null;renderAdd();}
@@ -400,7 +486,7 @@ function renderFuelList(){
               <div style="background:rgba(56,189,248,.05);border-radius:7px;padding:8px 10px;"><div class="sl">Decontare 5%</div><div class="sv" style="color:#38bdf8">-${fmt(fc.decontare)} RON</div></div>
               <div style="background:rgba(56,189,248,.05);border-radius:7px;padding:8px 10px;grid-column:span 2;"><div class="sl">Cost real</div><div class="sv" style="color:#38bdf8;font-size:16px;">${fmt(fc.net)} RON</div></div>
             </div>
-            ${f.nota?`<div class="day-note" style="margin-top:10px;">${f.nota}</div>`:''}
+            ${f.nota?`<div class="day-note">${escapeHtml(f.nota)}</div>`:''}
           </div>`;
         }).join('')}
       </div>
@@ -421,16 +507,32 @@ function submitFuel(){
   const litri=document.getElementById('ff-litri').value;
   const pret_litru=document.getElementById('ff-pret').value;
   const nota=document.getElementById('ff-nota').value;
-  if(!litri||!pret_litru)return;
-  if(editFuelId!==null){fuels=fuels.map(f=>f.id===editFuelId?{id:editFuelId,data,litri,pret_litru,nota}:f);editFuelId=null;}
-  else fuels.push({id:Date.now(),data,litri,pret_litru,nota});
-  saveFuels();
-  renderFuel();
-  const t=document.getElementById('fuel-toast');
-  if(t){
-    t.textContent='Bon salvat!';t.style.background='#0c4a6e';t.style.color='#7dd3fc';t.style.display='block';
-    setTimeout(()=>t.style.display='none',2000);
+  
+  // 🟠 VALIDATION
+  if(!litri || !pret_litru || parseFloat(litri) <= 0 || parseFloat(pret_litru) <= 0){
+    showToast('Litri si pret obligatoriu si > 0!', 'error');
+    return;
   }
+  if(!isValidDate(data)){
+    showToast('Data invalida! Selecteaza o data din trecut sau azi.', 'error');
+    return;
+  }
+  
+  if(editFuelId!==null){
+    fuels=fuels.map(f=>f.id===editFuelId?{id:editFuelId,data,litri,pret_litru,nota}:f);
+    editFuelId=null;
+  } else {
+    fuels.push({id:Date.now(),data,litri,pret_litru,nota});
+  }
+  
+  saveFuels().then(success => {
+    if(!success) {
+      showToast('Eroare la salvare! Incearca din nou.', 'error');
+      return;
+    }
+    renderFuel();
+    showToast('Bon salvat!', 'info');
+  });
 }
 
 function cancelEditFuel(){editFuelId=null;renderFuel();}
@@ -541,7 +643,7 @@ function renderHistory(){
             <div class="sb o"><div class="sl">Ore lucrate</div><div class="sv orange">${d.ore||'—'}</div></div>
             <div class="sb g"><div class="sl">Total zi</div><div class="sv green">${fmt(total)} RON</div></div>
           </div>
-          ${d.nota?`<div class="day-note">${d.nota}</div>`:''}
+          ${d.nota?`<div class="day-note">${escapeHtml(d.nota)}</div>`:''}
         </div>`;
       }).join('')}`;
   }
@@ -594,14 +696,17 @@ function askDelete(type, id, msg){
   document.getElementById('confirm-msg').textContent = msg;
   document.getElementById('confirm-modal').style.display = 'flex';
 }
+
 function cancelDelete(){
   pendingDelete = null;
   document.getElementById('confirm-modal').style.display = 'none';
 }
+
 function doDelete(){
   if(pendingDelete){
     if(pendingDelete.type === 'day'){
       days = days.filter(d => d.id !== pendingDelete.id);
+      cachedGrouped = null; // 🟡 Cache invalidation
       saveDays();
     } else if(pendingDelete.type === 'fuel'){
       fuels = fuels.filter(f => f.id !== pendingDelete.id);
